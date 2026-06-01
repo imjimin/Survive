@@ -110,8 +110,15 @@ let gapDamage required actual multiplier minimumDamage =
 let capDamage maximum damage =
     min maximum damage
 
+let statRangeChance minChance maxChance stat =
+    let statInRange = clamp 5 20 stat
+    minChance + ((statInRange - 5) * (maxChance - minChance)) / 15
+
 let successChance stat =
-    clamp 10 90 (10 + (stat - 3) * 20)
+    if stat <= 7 then
+        clamp 10 90 (10 + (stat - 3) * 20)
+    else
+        statRangeChance 90 95 stat
 
 let successChanceWithBonus stat bonus =
     clamp 10 95 (successChance stat + bonus)
@@ -121,6 +128,13 @@ let rollSuccess chance =
 
 let successChanceWithDifficulty stat difficulty =
     clamp 5 85 (successChance stat - difficulty)
+
+let lateSuccessChanceWithDifficulty stat difficulty =
+    let latePenalty = max 0 (difficulty - 40)
+    clamp 5 85 (statRangeChance 5 85 stat - latePenalty)
+
+let finalChoiceChance stat state =
+    clamp 5 50 (statRangeChance 5 50 stat - state.Noise * 5)
 
 let dayDifficulty state =
     match state.Day with
@@ -545,8 +559,8 @@ let quietStreet state =
 
 let militaryCache state =
     let difficulty = dayDifficulty state + 15
-    let breachChance = successChanceWithDifficulty state.Stats.Str difficulty
-    let sneakChance = successChanceWithDifficulty state.Stats.Agi difficulty
+    let breachChance = lateSuccessChanceWithDifficulty state.Stats.Str difficulty
+    let sneakChance = lateSuccessChanceWithDifficulty state.Stats.Agi difficulty
     let forcedDamage = 20 + state.Day * 3 + state.Noise * 4 |> capDamage 75
 
     printfn "Event: Military Cache"
@@ -596,8 +610,8 @@ let militaryCache state =
 
 let researchConvoy state =
     let difficulty = dayDifficulty state + 20
-    let decodeChance = successChanceWithDifficulty state.Stats.Int difficulty
-    let bluffChance = successChanceWithDifficulty state.Stats.Luk difficulty
+    let decodeChance = lateSuccessChanceWithDifficulty state.Stats.Int difficulty
+    let bluffChance = lateSuccessChanceWithDifficulty state.Stats.Luk difficulty
     let ambushDamage = 24 + state.Day * 3 + state.Noise * 4 |> capDamage 80
 
     printfn "Event: Research Convoy"
@@ -651,10 +665,9 @@ let researchConvoy state =
     | _ -> state
 
 let finalBreakthrough state =
-    let difficulty = 60 + state.Noise * 5
-    let escapeChance = successChanceWithDifficulty state.Stats.Agi difficulty
-    let forceChance = successChanceWithDifficulty state.Stats.Str difficulty
-    let gambleChance = successChanceWithDifficulty state.Stats.Luk difficulty
+    let escapeChance = finalChoiceChance state.Stats.Agi state
+    let forceChance = finalChoiceChance state.Stats.Str state
+    let gambleChance = finalChoiceChance state.Stats.Luk state
     let finalDamage = 38 + state.Noise * 5 |> capDamage 85
 
     printfn "Event: Final Breakthrough"
