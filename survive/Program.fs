@@ -115,10 +115,13 @@ let statRangeChance minChance maxChance stat =
     minChance + ((statInRange - 5) * (maxChance - minChance)) / 15
 
 let successChance stat =
-    if stat <= 7 then
-        clamp 10 90 (10 + (stat - 3) * 20)
-    else
-        statRangeChance 90 95 stat
+    let chance =
+        if stat <= 7 then
+            clamp 10 90 (10 + (stat - 3) * 20)
+        else
+            statRangeChance 90 95 stat
+
+    chance - 8
 
 let successChanceWithBonus stat bonus =
     clamp 10 95 (successChance stat + bonus)
@@ -131,10 +134,10 @@ let successChanceWithDifficulty stat difficulty =
 
 let lateSuccessChanceWithDifficulty stat difficulty =
     let latePenalty = max 0 (difficulty - 40)
-    clamp 5 85 (statRangeChance 5 85 stat - latePenalty)
+    clamp 5 85 (statRangeChance 5 85 stat - latePenalty - 8)
 
 let finalChoiceChance stat state =
-    clamp 5 50 (statRangeChance 5 50 stat - state.Noise * 5)
+    clamp 10 65 (statRangeChance 15 65 stat - state.Noise * 4)
 
 let dayDifficulty state =
     match state.Day with
