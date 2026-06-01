@@ -109,3 +109,13 @@ When the game ends, the game prints the ending type and the player's final stats
 16. The game ends with a happy ending if the user obtains the Vaccine.
 17. The game ends with a bad ending if the Day value becomes greater than 7 before the user obtains the Vaccine.
 18. When the game ends, the game prints the ending type and final stats.
+
+---
+
+## Use of Large Language Models
+
+I used a large language model while developing this project. I mainly used it to organize the project requirements, review the game flow, improve the README, and get help checking whether the implementation matched the proposed text adventure design.
+
+Some parts still required manual changes or reprompting. For example, I had to clarify that the game should remain a terminal-based F# program, not a graphical game, and that the README should describe the actual implemented mechanics such as daily events, supplies, noise, vaccine progress, and the possible endings. I also had to manually inspect and test the program because the LLM could suggest code or documentation that sounded correct but did not always match the current implementation exactly.
+
+The main point that the LLM was not able to do correctly by itself was guaranteeing that every gameplay rule was fully consistent across the proposal, the README, and the source code. I was still responsible for checking the final behavior, adjusting the implementation, and making sure the submitted program satisfied the project requirements.
